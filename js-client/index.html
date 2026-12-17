@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Product shelf</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <main class="page">
+    <header class="top">
+      <h1>Product shelf</h1>
+      <div id="user-area" class="user-area" hidden>
+        <span id="user-chip" class="user-chip"></span>
+        <button id="logout-btn" class="btn btn-ghost" type="button">Log out</button>
+      </div>
+    </header>
+
+    <section id="login-panel" class="panel">
+      <h2>Log in to see your products</h2>
+      <form id="login-form" class="login-form">
+        <label>
+          Username
+          <input type="text" name="username" autocomplete="username" required />
+        </label>
+        <label>
+          Password
+          <input type="password" name="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+    </section>
+
+    <form id="search-form" class="search" role="search" hidden>
+      <input type="search" id="search-input" placeholder="Search products by title or content" aria-label="Search products" />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <section id="product-list" class="grid" aria-label="Products"></section>
+  </main>
+
+  <script src="client.js"></script>
+</body>
+</html>

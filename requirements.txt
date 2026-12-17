@@ -1,0 +1,5 @@
+django>=6.1.4,<6.2.0
+djangorestframework
+pyyaml
+requests
+django-cors-headers
