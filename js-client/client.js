@@ -1,4 +1,10 @@
 const baseEndpoint = "http://localhost:8000/api";
+
+// Algolia: use your Application ID and your SEARCH-ONLY key.
+// Never put the Write API key in this file, because anyone can read it in the browser.
+const ALGOLIA_APP_ID = "20MAFDNDU2";
+const ALGOLIA_SEARCH_KEY = "05b4383f0a082a60b7b23e4c6b83dfd8";
+const ALGOLIA_INDEX = "ara_Product";
 const loginForm = document.getElementById("login-form");
 const loginPanel = document.getElementById("login-panel");
 const logoutBtn = document.getElementById("logout-btn");
@@ -119,10 +125,13 @@ function fetchProducts(query = "") {
   const requestId = ++latestRequest;
   setMessage(query ? "Searching..." : "Loading products...");
 
-  // An empty search returns nothing from the API, so use the normal list instead.
-  const url = query
-    ? `${baseEndpoint}/search/?q=${encodeURIComponent(query)}`
-    : `${baseEndpoint}/products/`;
+  // Searches go to Algolia; an empty search shows the normal list from Django.
+  if (query) {
+    searchAlgolia(query, requestId);
+    return;
+  }
+
+  const url = `${baseEndpoint}/products/`;
 
   fetch(url, {
     method: "GET",
@@ -160,6 +169,47 @@ function fetchProducts(query = "") {
       } else {
         setMessage(`Couldn't load products: ${error.message}. See the console for details.`, true);
       }
+      console.error(error);
+    });
+}
+
+function searchAlgolia(query, requestId) {
+  if (ALGOLIA_SEARCH_KEY.startsWith("PASTE_")) {
+    setMessage("Paste your Algolia Search API key at the top of client.js first.", true);
+    return;
+  }
+
+  fetch(`https://${ALGOLIA_APP_ID}-dsn.algolia.net/1/indexes/${ALGOLIA_INDEX}/query`, {
+    method: "POST",
+    headers: {
+      "X-Algolia-Application-Id": ALGOLIA_APP_ID,
+      "X-Algolia-API-Key": ALGOLIA_SEARCH_KEY,
+      // text/plain avoids an extra browser preflight request; the body is still JSON.
+      "Content-Type": "text/plain",
+    },
+    body: JSON.stringify({ query, hitsPerPage: 20 }),
+  })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Algolia answered with status ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((data) => {
+      if (requestId !== latestRequest) return; // a newer search is already running
+      setMessage("");
+      // Reshape Algolia hits to look like the products from the Django API.
+      const products = data.hits.map((hit) => ({
+        title: hit.title,
+        content: hit.content,
+        price: Number(hit.price).toFixed(2),
+        sale_price: hit.sale_price,
+        owner: hit.user_username ? { username: hit.user_username } : null,
+      }));
+      renderProducts(products, query);
+    })
+    .catch((error) => {
+      setMessage(`Search failed: ${error.message}. See the console for details.`, true);
       console.error(error);
     });
 }

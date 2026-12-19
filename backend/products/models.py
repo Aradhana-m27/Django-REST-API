@@ -38,3 +38,8 @@ class Product(models.Model):
     @property
     def sale_price(self):
         return "%.2f" % (float(self.price) * 0.8)
+    @property
+    def user_username(self):
+        return self.user.username if self.user else None
+    def is_public(self):
+        return self.public

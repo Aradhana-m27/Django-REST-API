@@ -41,8 +41,9 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework.authtoken",   # <- add this line
     "api",
-    "products",
+    "products.apps.ProductsConfig",
     "corsheaders",
+    "algoliasearch_django",
 ]
 
 MIDDLEWARE = [
@@ -149,3 +150,9 @@ CORS_URLS_REGEX = r"^/api/.*$"
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:8111",
 ]
+ALGOLIA = {
+    "APPLICATION_ID": os.environ["ALGOLIA_APPLICATION_ID"],
+    "API_KEY": os.environ["ALGOLIA_WRITE_API_KEY"],
+    "INDEX_PREFIX": "ara",
+    "AUTO_INDEXING": True,
+}
